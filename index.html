@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Tasks</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React / Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-slate-900 min-h-screen flex items-center justify-center p-4">
+    <div id="root" class="w-full max-w-4xl"></div>
+
+    <script type="text/babel">
+      function TaskTitle({ number }) {
+        return (
+          <h2 className="text-xl font-semibold text-slate-100 mb-2">
+            Завдання {number}
+          </h2>
+        );
+      }
+
+      function TaskRequirement({ children }) {
+        return (
+          <div className="mb-4 text-sm text-slate-200 space-y-2">
+            {children}
+          </div>
+        );
+      }
+
+      //Функція перевикористовується в декількох компонентах
+      const handleInputChange = (e, setState) => {
+        if (e.target.value !== "") {
+          setState(Number(e.target.value));
+        } else setState(e.target.value);
+      };
+
+      ////////////////////////////////////////////////////////////////////////////////////////
+      //Завдання 1
+
+      function FirstTask({ children }) {
+        const [passengerCount, setPassengerCount] = React.useState("");
+
+        const constants = {
+          busCapacity: 20,
+          bottlesPerPerson: 2,
+          sandwichesPerPerson: 3,
+        };
+
+        const isEmptyInput = passengerCount.length === 0;
+
+        const { busesNeeded, totalBottles, totalSandwiches } = ((passengerCount) => {
+          return {
+            busesNeeded: Math.ceil(passengerCount / constants.busCapacity),
+            totalBottles: passengerCount * constants.bottlesPerPerson,
+            totalSandwiches: passengerCount * constants.sandwichesPerPerson,
+          };
+        })(passengerCount);
+
+        return (
+          <div className="bg-slate-800/70 rounded-xl p-5 shadow-md space-y-3">
+            <TaskTitle number="1" />
+            <TaskRequirement>{children}</TaskRequirement>
+            <div className="space-y-2">
+              <label
+                htmlFor="passengerCountInput"
+                className="block text-sm text-slate-200"
+              >
+                Введіть кількість пасажирів:
+              </label>
+              <input
+                type="number"
+                min="1"
+                id="passengerCountInput"
+                value={passengerCount}
+                onChange={(e) => handleInputChange(e, setPassengerCount)}
+                className="w-full max-w-xs rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            {passengerCount > 0 && (
+              <div className="mt-3 space-y-1 text-sm text-slate-100">
+                <p>Потрібно автобусів: <span className="font-semibold">{busesNeeded}</span></p>
+                <p>Потрібно пляшок води: <span className="font-semibold">{totalBottles}</span></p>
+                <p>Потрібно бутербродів: <span className="font-semibold">{totalSandwiches}</span></p>
+              </div>
+            )}
+            {passengerCount <= 0 && !isEmptyInput && (
+              <p className="mt-2 text-sm text-rose-400">
+                Будь ласка, введіть коректну кількість пасажирів.
+              </p>
+            )}
+          </div>
+        );
+      }
+
+      ////////////////////////////////////////////////////////////////////////////////////////
+      //Завдання 2
+
+      function SecondTask({ children }) {
+        const [month, setMonth] = React.useState("");
+        const [season, setSeason] = React.useState(null);
+        const [error, setError] = React.useState(null);
+
+        const SEASON_OBJ =
+          {
+            WINTER: {
+              clothes: "пуховик, шапка, шарф, рукавички",
+              photoURL: "https://wallpapercave.com/wp/wp5326882.jpg",
+            },
+            SPRING: {
+              clothes: "пальто, легка куртка, светр, джинси",
+              photoURL:
+                "https://images.freeimages.com/images/large-previews/59b/beech-forest-at-spring-1341527.jpg",
+            },
+            SUMMER: {
+              clothes: "шорти, футболка, капці, сонцезахисні окуляри",
+              photoURL: "https://wallpapercave.com/wp/wp4573746.jpg",
+            },
+            AUTUMN: {
+              clothes: "плащ, гумові чоботи, парасоля, светр",
+              photoURL:
+                "https://th.bing.com/th/id/OIP.eTEzX6uUlxhNU6LcrR9GXQHaHa?w=475&h=475&rs=1&pid=ImgDetMain",
+            },
+          }[season];
+
+        const isMonthValid = (month) => month >= 1 && month <= 12;
+
+        const handleMonthChange = (e) => {
+          if (isMonthValid(e.target.value)) {
+            setError(null);
+          }
+          handleInputChange(e, setMonth);
+        };
+
+        const handleClick = () => {
+          if (month >= 3 && month <= 5) {
+            setSeason("SPRING");
+          } else if (month >= 6 && month <= 8) {
+            setSeason("SUMMER");
+          } else if (month >= 9 && month <= 11) {
+            setSeason("AUTUMN");
+          } else if (month === 12 || month === 1 || month === 2) {
+            setSeason("WINTER");
+          } else if (month === "") {
+            setSeason(null);
+            setError("Будь ласка, введіть номер місяця.");
+          } else {
+            setSeason(null);
+            setError("Будь ласка, введіть коректний номер місяця від 1 до 12.");
+          }
+        };
+
+        return (
+          <div className="bg-slate-800/70 rounded-xl p-5 shadow-md space-y-3">
+            <TaskTitle number="2" />
+            <TaskRequirement>{children}</TaskRequirement>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor="monthInput"
+                  className="block text-sm text-slate-200"
+                >
+                  Введіть номер місяця
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="12"
+                  id="monthInput"
+                  value={month}
+                  onChange={handleMonthChange}
+                  className="w-full max-w-xs rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                {error && (
+                  <span className="block text-xs text-rose-400 mt-1">
+                    {error}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleClick}
+                className="inline-flex items-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:bg-slate-500/60 disabled:cursor-not-allowed transition"
+              >
+                Показати рекомендований одяг
+              </button>
+            </div>
+            {season && (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-slate-100">
+                  Рекомендований одяг:{" "}
+                  <span className="font-semibold">{SEASON_OBJ.clothes}</span>
+                </p>
+                <img
+                  src={SEASON_OBJ.photoURL}
+                  alt={`${season} forest`}
+                  width="300"
+                  height="200"
+                  className="rounded-lg border border-slate-700 shadow-md max-w-full"
+                />
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      ////////////////////////////////////////////////////////////////////////////////////////
+      ///Завдання 3
+
+      function ThirdTask({ children }) {
+        const [start, setStart] = React.useState("");
+        const [end, setEnd] = React.useState("");
+        const [randomNumber, setRandomNumber] = React.useState(null);
+        const [error, setError] = React.useState(null);
+
+        const isStartEndValid = start !== "" && end !== "" && end >= start;
+
+        const handleGenerateRandom = () => {
+          if (!isStartEndValid) {
+            setError(
+              "Будь ласка, введіть коректні значення початку та кінця діапазону."
+            );
+            setRandomNumber(null);
+            return;
+          }
+          const randomValue =
+            Math.floor(Math.random() * (end - start + 1)) + start;
+          setError(null);
+          setRandomNumber(randomValue);
+        };
+
+        return (
+          <div className="bg-slate-800/70 rounded-xl p-5 shadow-md space-y-3">
+            <TaskTitle number="3" />
+            <TaskRequirement>{children}</TaskRequirement>
+            <div className="space-y-3">
+              {error && (
+                <p className="text-sm text-rose-400 bg-rose-950/40 border border-rose-800 rounded-md px-3 py-2">
+                  {error}
+                </p>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label className="flex-1 text-sm text-slate-200 space-y-1">
+                  <span>Початок діапазону:</span>
+                  <input
+                    type="number"
+                    placeholder="Введіть початок діапазону"
+                    value={start}
+                    onChange={(e) => handleInputChange(e, setStart)}
+                    className="mt-1 w-full rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </label>
+                <label className="flex-1 text-sm text-slate-200 space-y-1">
+                  <span>Кінець діапазону:</span>
+                  <input
+                    type="number"
+                    min={Number(start)}
+                    placeholder="Введіть кінець діапазону"
+                    value={end}
+                    onChange={(e) => handleInputChange(e, setEnd)}
+                    className="mt-1 w-full rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={handleGenerateRandom}
+                className="inline-flex items-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 transition"
+              >
+                Згенерувати випадкове число
+              </button>
+            </div>
+            {randomNumber !== null && (
+              <p className="mt-3 text-sm text-slate-100">
+                Випадкове число:{" "}
+                <span className="font-semibold">{randomNumber}</span>
+              </p>
+            )}
+          </div>
+        );
+      }
+
+      ////////////////////////////////////////////////////////////////////////////////////////
+      //Завдання 4
+
+      function ForthTask({ children }) {
+        const [balance, setBalance] = React.useState(0);
+        const [add, setAdd] = React.useState("");
+        const [subtract, setSubtract] = React.useState("");
+        const [error, setError] = React.useState(false);
+        const [balanceColor, setBalanceColor] = React.useState("black");
+
+        const exchangeRates = {
+          USD: 42.15,
+          EUR: 48.52,
+        };
+
+        const balanceInDollars = (balance / exchangeRates.USD).toFixed(2);
+        const balanceInEuros = (balance / exchangeRates.EUR).toFixed(2);
+
+        const toMoneyFormat = (value) => {
+          return Number.isInteger(value)
+            ? value
+            : Math.floor(value * 100) / 100;
+        };
+
+        const handleLocalInputChange = (e, setState) => {
+          if (e.target.value === "") {
+            setState(e.target.value);
+            return;
+          }
+          const numericValue = Number(e.target.value);
+          setState(toMoneyFormat(numericValue));
+        };
+
+        const isBtnDisabled = (value) => value === "" || value < 0;
+
+        const calculateFee = () => {
+          if (!isBtnDisabled(add)) return Number((add * 0.03).toFixed(2));
+          if (!isBtnDisabled(subtract))
+            return Number((subtract * 0.03).toFixed(2));
+          return null;
+        };
+
+        const fee = calculateFee();
+
+        const handleAddClick = () => {
+          setError(false);
+          setBalanceColor("green");
+          setBalance((prevBalance) =>
+            Number((prevBalance + add - fee).toFixed(2))
+          );
+          setAdd("");
+        };
+
+        const handleSubtractClick = () => {
+          if (balance >= subtract + fee) {
+            setBalance((prevBalance) =>
+              Number((prevBalance - subtract - fee).toFixed(2))
+            );
+            setError(false);
+            setBalanceColor("red");
+          } else {
+            setError(true);
+          }
+          setSubtract("");
+        };
+
+        const handleAddBlur = () => {
+          if (isBtnDisabled(add)) {
+            setAdd("");
+          }
+        };
+
+        const handleSubtractBlur = () => {
+          if (isBtnDisabled(subtract)) {
+            setSubtract("");
+          }
+        };
+
+        const handleAddFocus = () => {
+          setSubtract("");
+        };
+
+        const handleSubtractFocus = () => {
+          setAdd("");
+        };
+
+        return (
+          <div className="bg-slate-800/70 rounded-xl p-5 shadow-md space-y-4">
+            <div>
+              <TaskTitle number="4" />
+              <TaskRequirement>
+                <div className="space-y-2">
+                  <p>“Рахунок у банку”</p>
+                  <ol className="list-decimal list-inside space-y-1 text-slate-200 text-sm">
+                    <li>
+                      Спочатку сума дорівнює 0грн. Змінити суму у гривнях можна
+                      або зарахуванням на рахунок, або зняттям.
+                    </li>
+                    <li>
+                      Автоматично переводиться у долари та євро (фіксований курс
+                      задається у data).
+                    </li>
+                    <li>
+                      Можливість зарахувати суму (контролювати, щоб не була
+                      від’ємною)
+                    </li>
+                    <li>
+                      Можливість зняти (щоб не можна зняти більше ніж є на
+                      рахунку).
+                    </li>
+                    <li>
+                      При виконанні зняття і зарахування коштів вираховувати 3%
+                      від суми (відображати кількість відсотків автоматично)
+                    </li>
+                    <li>
+                      При зміні суми : якщо було зняття, то суму відображати
+                      червоним; якщо було зарахування, то суму відображати
+                      зеленим
+                    </li>
+                    <li>
+                      Якщо сума валюти менша за 100 то відображати червоним
+                      кольором, інакше - зеленим
+                    </li>
+                  </ol>
+                </div>
+              </TaskRequirement>
+            </div>
+            <div className="space-y-4">
+              <p
+                style={{ color: balanceColor }}
+                className="text-lg font-semibold"
+              >
+                Сума на рахунку: {balance} грн.
+              </p>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex-1 space-y-1">
+                  <label
+                    htmlFor="addInput"
+                    className="block text-sm text-slate-200"
+                  >
+                    Зарахувати на рахунок:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      id="addInput"
+                      value={add}
+                      onChange={(e) => handleLocalInputChange(e, setAdd)}
+                      onBlur={handleAddBlur}
+                      onFocus={handleAddFocus}
+                      className="flex-1 rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <button
+                      type="button"
+                      disabled={isBtnDisabled(add)}
+                      onClick={handleAddClick}
+                      className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:bg-slate-500/60 disabled:cursor-not-allowed transition"
+                    >
+                      Зарахувати
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex-1 space-y-1">
+                  <label
+                    htmlFor="subtractInput"
+                    className="block text-sm text-slate-200"
+                  >
+                    Зняти з рахунку:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      id="subtractInput"
+                      value={subtract}
+                      onChange={(e) => handleLocalInputChange(e, setSubtract)}
+                      onBlur={handleSubtractBlur}
+                      onFocus={handleSubtractFocus}
+                      className="flex-1 rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    />
+                    <button
+                      type="button"
+                      disabled={isBtnDisabled(subtract)}
+                      onClick={handleSubtractClick}
+                      className="rounded-md bg-rose-500 px-4 py-2 text-sm font-medium text-white hover:bg-rose-600 disabled:bg-slate-500/60 disabled:cursor-not-allowed transition"
+                    >
+                      Зняти
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {fee && (
+                <p className="text-sm text-slate-200">
+                  Відсотки за обслуговування:{" "}
+                  <span className="font-semibold">{fee} грн.</span>
+                </p>
+              )}
+
+              {error && (
+                <p className="text-sm text-rose-400 bg-rose-950/40 border border-rose-800 rounded-md px-3 py-2">
+                  Недостатньо грошей на рахунку
+                </p>
+              )}
+
+              <hr className="border-slate-700" />
+
+              <p
+                style={{ color: balanceInDollars < 100 ? "red" : "green" }}
+                className="text-sm font-medium"
+              >
+                Сума в доларах: {balanceInDollars} $
+              </p>
+              <p
+                style={{ color: balanceInEuros < 100 ? "red" : "green" }}
+                className="text-sm font-medium"
+              >
+                Сума в євро: {balanceInEuros} €
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      ////////////////////////////////////////////////////////////////////////////////////////
+      //Завдання 5
+
+      function FifthTask({ children }) {
+        const [newUser, setNewUser] = React.useState({
+          login: "",
+          password: "",
+        });
+        const [message, setMessage] = React.useState(null);
+        const [error, setError] = React.useState(null);
+        const [isPswdShown, setIsPswdShown] = React.useState(false);
+
+        const USERS = [
+          { login: "alina", password: "1234567" },
+          { login: "maria", password: "123456" },
+          { login: "taras", password: "12345" },
+        ];
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          const user = USERS.find((user) => user.login === newUser.login);
+          if (!user) {
+            setError(`Користувача з логіном ${newUser.login} не знайдено`);
+          } else if (user.password !== newUser.password) {
+            setError(`Невірний пароль`);
+          } else setMessage("Авторизація успішна!");
+
+          newUser.password = "";
+          newUser.login = "";
+        };
+
+        const handleChange = (e) => {
+          setNewUser((prevUser) => ({
+            ...prevUser,
+            [e.target.name]: e.target.value,
+          }));
+          setError(null);
+          setMessage(null);
+        };
+
+        return (
+          <div className="bg-slate-800/70 rounded-xl p-5 shadow-md space-y-4">
+            <div>
+              <TaskTitle number="5" />
+              <TaskRequirement>{children}</TaskRequirement>
+            </div>
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-4 bg-slate-900/40 rounded-lg p-4"
+            >
+              {error && (
+                <p className="text-sm text-rose-400 bg-rose-950/40 border border-rose-800 rounded-md px-3 py-2">
+                  {error}
+                </p>
+              )}
+              {message && (
+                <p className="text-sm text-emerald-400 bg-emerald-950/40 border border-emerald-800 rounded-md px-3 py-2">
+                  {message}
+                </p>
+              )}
+              <div className="space-y-1">
+                <label className="block text-sm text-slate-200">
+                  Login:
+                </label>
+                <input
+                  type="text"
+                  name="login"
+                  placeholder="Enter your login"
+                  value={newUser.login}
+                  onChange={handleChange}
+                  className="w-full rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-sm text-slate-200">
+                  Password:
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type={isPswdShown ? "text" : "password"}
+                    name="password"
+                    placeholder="Enter your password"
+                    value={newUser.password}
+                    onChange={handleChange}
+                    className="flex-1 rounded-md border border-slate-600 bg-slate-900/70 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsPswdShown((prev) => !prev)}
+                    className="rounded-md bg-slate-700 px-3 py-2 text-xs font-medium text-slate-50 hover:bg-slate-600 transition"
+                  >
+                    {isPswdShown ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={
+                  newUser.login.length < 3 || newUser.password.length < 5
+                }
+                className="mt-2 inline-flex items-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:bg-slate-500/60 disabled:cursor-not-allowed transition"
+              >
+                Go
+              </button>
+            </form>
+          </div>
+        );
+      }
+
+      function App() {
+        const [taskSelect, setTaskSelect] = React.useState("");
+        const [task, setTask] = React.useState(() => {
+          return localStorage.getItem("task") ?? "";
+        });
+        const TASKS = {
+          1: (
+            <FirstTask>
+              Вводиться кількість пасажирів. Вивести: скільки потрібно
+              автобусів (кожен автобус на 20 місць), скільки пляшок води
+              (кожному пасажиру 2 пляшки), скільки бутербродів (кожному
+              пасажиру 3 бутерброди).
+            </FirstTask>
+          ),
+          2: (
+            <SecondTask>
+              Вводиться номер місяця. Автоматично виводити рекомендований одяг
+              (зима – пальто, літо – шорти ….). Також автоматично виводити
+              зображення з відповідним зображенням лісу (зима – ліс зі снігом,
+              осінь – жовтий ліс, …).
+            </SecondTask>
+          ),
+          3: (
+            <ThirdTask>
+              Задано початок та кінець діапазону. При натисканні на кнопку
+              випадковим чином генерувати значення з вказаного діапазону та
+              відображати його.
+            </ThirdTask>
+          ),
+          4: <ForthTask />,
+          5: (
+            <FifthTask>
+              Додаток містить масив об’єктів (логін, пароль) -- існуючі логіни і
+              паролі. Користувач вводить логін і пароль, а програма при
+              натисненні на кнопку повідомляє чи може користувач бути
+              авторизованим.
+            </FifthTask>
+          ),
+        };
+
+        React.useEffect(() => {
+          localStorage.setItem("task", task);
+        }, [task]);
+
+        return (
+          <div className="bg-slate-900/60 rounded-2xl border border-slate-700/70 shadow-2xl p-6 md:p-8 text-slate-100 space-y-6">
+            <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">
+                  React тренажер задач
+                </h1>
+                <p className="text-sm text-slate-300 mt-1">
+                  Оберіть номер завдання та перегляньте рішення.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 md:flex-row md:items-center">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="taskSelector"
+                    className="text-xs font-medium uppercase tracking-wide text-slate-300"
+                  >
+                    Номер завдання
+                  </label>
+                  <select
+                    id="taskSelector"
+                    value={taskSelect}
+                    onChange={(e) => {
+                      setTaskSelect(e.target.value);
+                    }}
+                    className="rounded-md border border-slate-600 bg-slate-900/80 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">Не вибрано</option>
+                    <option value="1">№1</option>
+                    <option value="2">№2</option>
+                    <option value="3">№3</option>
+                    <option value="4">№4</option>
+                    <option value="5">№5</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  disabled={taskSelect === "" || taskSelect === task}
+                  onClick={() => setTask(taskSelect)}
+                  className="mt-2 md:mt-0 inline-flex items-center justify-center rounded-md bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:bg-slate-500/60 disabled:cursor-not-allowed transition"
+                >
+                  Показати рішення {taskSelect && `для ${taskSelect}`}
+                </button>
+              </div>
+            </header>
+
+            <main>{TASKS[task]}</main>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
